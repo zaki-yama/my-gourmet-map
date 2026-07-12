@@ -10,3 +10,51 @@ body {
   /* スマホでの誤操作によるダブルタップズームを防ぐ */
   touch-action: manipulation;
 }
+
+.login-screen {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+}
+
+.login-screen h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.login-screen p {
+  margin: 0 0 16px;
+  color: #666;
+}
+
+.login-button {
+  font-size: 16px;
+  padding: 12px 32px;
+  border: 1px solid #dadce0;
+  border-radius: 24px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.login-button:hover {
+  background: #f8f9fa;
+}
+
+.signout-button {
+  position: fixed;
+  top: 12px;
+  right: 12px;
+  font-size: 13px;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
