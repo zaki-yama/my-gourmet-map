@@ -24,6 +24,9 @@ importers:
       '@cloudflare/vite-plugin':
         specifier: ^1.43.0
         version: 1.44.0(vite@8.1.4(@types/node@24.13.3)(esbuild@0.28.1))(workerd@1.20260708.1)(wrangler@4.110.0)
+      '@types/google.maps':
+        specifier: ^3.65.2
+        version: 3.65.2
       '@types/node':
         specifier: ^24.13.2
         version: 24.13.3

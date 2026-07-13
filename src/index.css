@@ -196,6 +196,56 @@ body {
   font-size: 12px;
 }
 
+.search-box {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  right: 120px;
+  max-width: 400px;
+  z-index: 10;
+}
+
+.search-box input {
+  width: 100%;
+  font-size: 16px;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+}
+
+.search-results {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 6px 0;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  max-height: 50vh;
+  overflow-y: auto;
+}
+
+.search-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  font-size: 14px;
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.search-results button:hover {
+  background: #f1f3f4;
+}
+
+.shop-address {
+  color: #666;
+}
+
 .signout-button {
   position: fixed;
   top: 12px;

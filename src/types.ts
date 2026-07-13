@@ -7,6 +7,14 @@ export type ShopStatus = 'want_to_go' | 'visited'
 
 export type LatLng = { lat: number; lng: number }
 
+/** 新規登録フォームに渡す下書き。検索経由なら店名などがプリフィルされる */
+export type DraftShop = {
+  position: LatLng
+  name?: string
+  address?: string | null
+  googlePlaceId?: string
+}
+
 export const STATUS_LABELS: Record<ShopStatus, string> = {
   want_to_go: '行きたい',
   visited: '行った',

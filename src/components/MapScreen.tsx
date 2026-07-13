@@ -9,11 +9,12 @@ import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import {
   STATUS_LABELS,
+  type DraftShop,
   type Genre,
-  type LatLng,
   type ShopStatus,
   type ShopWithGenre,
 } from '../types'
+import { SearchBox } from './SearchBox'
 import { ShopForm } from './ShopForm'
 
 const TOKYO_STATION = { lat: 35.681236, lng: 139.767125 }
@@ -22,7 +23,7 @@ const DEFAULT_PIN_COLOR = '#9ca3af'
 export function MapScreen() {
   const [shops, setShops] = useState<ShopWithGenre[]>([])
   const [genres, setGenres] = useState<Genre[]>([])
-  const [draftPin, setDraftPin] = useState<LatLng | null>(null)
+  const [draft, setDraft] = useState<DraftShop | null>(null)
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null)
   const [editingShop, setEditingShop] = useState<ShopWithGenre | null>(null)
 
@@ -40,7 +41,7 @@ export function MapScreen() {
   }, [loadData])
 
   const closeAll = () => {
-    setDraftPin(null)
+    setDraft(null)
     setSelectedShopId(null)
     setEditingShop(null)
   }
@@ -57,7 +58,7 @@ export function MapScreen() {
   }
 
   const selectedShop = shops.find((s) => s.id === selectedShopId)
-  const formOpen = draftPin !== null || editingShop !== null
+  const formOpen = draft !== null || editingShop !== null
 
   return (
     <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
@@ -69,7 +70,7 @@ export function MapScreen() {
         gestureHandling="greedy"
         onClick={(e) => {
           closeAll()
-          setDraftPin(e.detail.latLng)
+          setDraft({ position: e.detail.latLng ?? TOKYO_STATION })
         }}
       >
         {shops.map((shop) => (
@@ -90,7 +91,7 @@ export function MapScreen() {
           </AdvancedMarker>
         ))}
 
-        {draftPin && <AdvancedMarker position={draftPin} />}
+        {draft && <AdvancedMarker position={draft.position} />}
 
         {selectedShop && !editingShop && (
           <InfoWindow
@@ -114,6 +115,9 @@ export function MapScreen() {
                   <span> {'★'.repeat(selectedShop.rating)}</span>
                 )}
               </div>
+              {selectedShop.address && (
+                <p className="shop-address">{selectedShop.address}</p>
+              )}
               {selectedShop.memo && <p>{selectedShop.memo}</p>}
               <div className="shop-info-actions">
                 <button
@@ -136,9 +140,17 @@ export function MapScreen() {
         )}
       </Map>
 
+      <SearchBox
+        onSelect={(d) => {
+          closeAll()
+          setDraft(d)
+        }}
+      />
+
       {formOpen && (
         <ShopForm
-          position={draftPin ?? undefined}
+          key={editingShop?.id ?? draft?.googlePlaceId ?? 'draft'}
+          draft={draft ?? undefined}
           editShop={editingShop ?? undefined}
           genres={genres}
           onSaved={() => {

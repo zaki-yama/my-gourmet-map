@@ -3,8 +3,8 @@ import { supabase } from '../lib/supabase'
 import {
   GENRE_COLORS,
   STATUS_LABELS,
+  type DraftShop,
   type Genre,
-  type LatLng,
   type ShopStatus,
   type ShopWithGenre,
 } from '../types'
@@ -12,8 +12,8 @@ import {
 const NEW_GENRE = '__new__'
 
 type Props = {
-  /** 新規登録時のピン位置。editShop指定時は不要 */
-  position?: LatLng
+  /** 新規登録時の下書き(位置+検索経由ならプリフィル)。editShop指定時は不要 */
+  draft?: DraftShop
   /** 指定すると編集モードになる */
   editShop?: ShopWithGenre
   genres: Genre[]
@@ -21,8 +21,8 @@ type Props = {
   onCancel: () => void
 }
 
-export function ShopForm({ position, editShop, genres, onSaved, onCancel }: Props) {
-  const [name, setName] = useState(editShop?.name ?? '')
+export function ShopForm({ draft, editShop, genres, onSaved, onCancel }: Props) {
+  const [name, setName] = useState(editShop?.name ?? draft?.name ?? '')
   const [genreChoice, setGenreChoice] = useState(editShop?.genre_id ?? '')
   const [newGenreName, setNewGenreName] = useState('')
   const [status, setStatus] = useState<ShopStatus>(
@@ -70,11 +70,21 @@ export function ShopForm({ position, editShop, genres, onSaved, onCancel }: Prop
           .eq('id', editShop.id)
         if (error) throw error
       } else {
-        if (!position) throw new Error('位置が指定されていません')
-        const { error } = await supabase
-          .from('shops')
-          .insert({ ...values, lat: position.lat, lng: position.lng })
-        if (error) throw error
+        if (!draft) throw new Error('位置が指定されていません')
+        const { error } = await supabase.from('shops').insert({
+          ...values,
+          lat: draft.position.lat,
+          lng: draft.position.lng,
+          address: draft.address ?? null,
+          google_place_id: draft.googlePlaceId ?? null,
+        })
+        if (error) {
+          // (user_id, google_place_id) のユニーク制約違反 = 登録済みの店
+          if (error.code === '23505') {
+            throw new Error('この店はすでに登録されています')
+          }
+          throw error
+        }
       }
 
       onSaved()
