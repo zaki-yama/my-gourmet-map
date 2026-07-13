@@ -4,6 +4,7 @@ import {
   InfoWindow,
   Map,
   Pin,
+  useMap,
 } from '@vis.gl/react-google-maps'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -11,14 +12,29 @@ import {
   STATUS_LABELS,
   type DraftShop,
   type Genre,
+  type LatLng,
   type ShopStatus,
   type ShopWithGenre,
 } from '../types'
+import { FilterBar, type GenreFilter, type StatusFilter } from './FilterBar'
 import { SearchBox } from './SearchBox'
 import { ShopForm } from './ShopForm'
+import { ShopList } from './ShopList'
 
 const TOKYO_STATION = { lat: 35.681236, lng: 139.767125 }
 const DEFAULT_PIN_COLOR = '#9ca3af'
+
+/** リストから選んだ店へ地図を移動させるためのヘルパー */
+function PanTo({ target }: { target: LatLng | null }) {
+  const map = useMap()
+  useEffect(() => {
+    if (map && target) {
+      map.panTo(target)
+      if ((map.getZoom() ?? 0) < 16) map.setZoom(16)
+    }
+  }, [map, target])
+  return null
+}
 
 export function MapScreen() {
   const [shops, setShops] = useState<ShopWithGenre[]>([])
@@ -26,10 +42,17 @@ export function MapScreen() {
   const [draft, setDraft] = useState<DraftShop | null>(null)
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null)
   const [editingShop, setEditingShop] = useState<ShopWithGenre | null>(null)
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
+  const [genreFilter, setGenreFilter] = useState<GenreFilter>('all')
+  const [view, setView] = useState<'map' | 'list'>('map')
+  const [panTarget, setPanTarget] = useState<LatLng | null>(null)
 
   const loadData = useCallback(async () => {
     const [shopsRes, genresRes] = await Promise.all([
-      supabase.from('shops').select('*, genres(*)'),
+      supabase
+        .from('shops')
+        .select('*, genres(*)')
+        .order('created_at', { ascending: false }),
       supabase.from('genres').select('*').order('sort_order'),
     ])
     if (shopsRes.data) setShops(shopsRes.data)
@@ -57,6 +80,12 @@ export function MapScreen() {
     void loadData()
   }
 
+  const filteredShops = shops.filter(
+    (s) =>
+      (statusFilter === 'all' || s.status === statusFilter) &&
+      (genreFilter === 'all' || s.genre_id === genreFilter),
+  )
+
   const selectedShop = shops.find((s) => s.id === selectedShopId)
   const formOpen = draft !== null || editingShop !== null
 
@@ -73,7 +102,9 @@ export function MapScreen() {
           setDraft({ position: e.detail.latLng ?? TOKYO_STATION })
         }}
       >
-        {shops.map((shop) => (
+        <PanTo target={panTarget} />
+
+        {filteredShops.map((shop) => (
           <AdvancedMarker
             key={shop.id}
             position={{ lat: shop.lat, lng: shop.lng }}
@@ -143,9 +174,29 @@ export function MapScreen() {
       <SearchBox
         onSelect={(d) => {
           closeAll()
+          setView('map')
           setDraft(d)
         }}
       />
+
+      <FilterBar
+        genres={genres}
+        statusFilter={statusFilter}
+        genreFilter={genreFilter}
+        onChangeStatus={setStatusFilter}
+        onChangeGenre={setGenreFilter}
+      />
+
+      {view === 'list' && (
+        <ShopList
+          shops={filteredShops}
+          onSelect={(shop) => {
+            setView('map')
+            setSelectedShopId(shop.id)
+            setPanTarget({ lat: shop.lat, lng: shop.lng })
+          }}
+        />
+      )}
 
       {formOpen && (
         <ShopForm
@@ -160,6 +211,14 @@ export function MapScreen() {
           onCancel={closeAll}
         />
       )}
+
+      <button
+        type="button"
+        className="view-toggle"
+        onClick={() => setView(view === 'map' ? 'list' : 'map')}
+      >
+        {view === 'map' ? '☰ リスト' : '🗺 地図'}
+      </button>
 
       <button
         type="button"
