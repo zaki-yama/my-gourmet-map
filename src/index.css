@@ -414,6 +414,11 @@ body {
   color: #1a73e8;
 }
 
+.rating-stars {
+  color: #fbbf24;
+  letter-spacing: 2px;
+}
+
 .shop-list {
   position: fixed;
   top: calc(108px + env(safe-area-inset-top));
