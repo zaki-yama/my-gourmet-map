@@ -18,6 +18,7 @@ import {
 } from '../types'
 import { FilterBar, type GenreFilter, type StatusFilter } from './FilterBar'
 import { SearchBox } from './SearchBox'
+import { ShopDetail } from './ShopDetail'
 import { ShopForm } from './ShopForm'
 import { ShopList } from './ShopList'
 
@@ -42,6 +43,7 @@ export function MapScreen() {
   const [draft, setDraft] = useState<DraftShop | null>(null)
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null)
   const [editingShop, setEditingShop] = useState<ShopWithGenre | null>(null)
+  const [detailShopId, setDetailShopId] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [genreFilter, setGenreFilter] = useState<GenreFilter>('all')
   const [view, setView] = useState<'map' | 'list'>('map')
@@ -67,10 +69,23 @@ export function MapScreen() {
     setDraft(null)
     setSelectedShopId(null)
     setEditingShop(null)
+    setDetailShopId(null)
   }
 
   const handleDelete = async (shop: ShopWithGenre) => {
     if (!window.confirm(`「${shop.name}」を削除しますか?`)) return
+
+    // Storage上の写真はDBのカスケード削除では消えないため先に消す
+    const { data: photoRows } = await supabase
+      .from('photos')
+      .select('storage_path')
+      .eq('shop_id', shop.id)
+    if (photoRows && photoRows.length > 0) {
+      await supabase.storage
+        .from('photos')
+        .remove(photoRows.map((p) => p.storage_path))
+    }
+
     const { error } = await supabase.from('shops').delete().eq('id', shop.id)
     if (error) {
       window.alert(`削除に失敗しました: ${error.message}`)
@@ -87,6 +102,7 @@ export function MapScreen() {
   )
 
   const selectedShop = shops.find((s) => s.id === selectedShopId)
+  const detailShop = shops.find((s) => s.id === detailShopId)
   const formOpen = draft !== null || editingShop !== null
 
   return (
@@ -154,6 +170,16 @@ export function MapScreen() {
                 <button
                   type="button"
                   className="text-button"
+                  onClick={() => {
+                    setSelectedShopId(null)
+                    setDetailShopId(selectedShop.id)
+                  }}
+                >
+                  記録・写真
+                </button>
+                <button
+                  type="button"
+                  className="text-button"
                   onClick={() => setEditingShop(selectedShop)}
                 >
                   編集
@@ -195,6 +221,14 @@ export function MapScreen() {
             setSelectedShopId(shop.id)
             setPanTarget({ lat: shop.lat, lng: shop.lng })
           }}
+        />
+      )}
+
+      {detailShop && (
+        <ShopDetail
+          shop={detailShop}
+          onClose={() => setDetailShopId(null)}
+          onChanged={() => void loadData()}
         />
       )}
 

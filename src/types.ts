@@ -2,6 +2,8 @@ import type { Database } from './lib/database.types'
 
 export type Genre = Database['public']['Tables']['genres']['Row']
 export type Shop = Database['public']['Tables']['shops']['Row']
+export type Visit = Database['public']['Tables']['visits']['Row']
+export type Photo = Database['public']['Tables']['photos']['Row']
 export type ShopWithGenre = Shop & { genres: Genre | null }
 export type ShopStatus = 'want_to_go' | 'visited'
 
