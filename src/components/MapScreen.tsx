@@ -5,6 +5,8 @@ import {
   Map,
   Pin,
   useMap,
+  useMapsLibrary,
+  type MapMouseEvent,
 } from '@vis.gl/react-google-maps'
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -38,6 +40,15 @@ function PanTo({ target }: { target: LatLng | null }) {
 }
 
 export function MapScreen() {
+  return (
+    <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
+      <MapScreenContent />
+    </APIProvider>
+  )
+}
+
+function MapScreenContent() {
+  const places = useMapsLibrary('places')
   const [shops, setShops] = useState<ShopWithGenre[]>([])
   const [genres, setGenres] = useState<Genre[]>([])
   const [draft, setDraft] = useState<DraftShop | null>(null)
@@ -95,6 +106,28 @@ export function MapScreen() {
     void loadData()
   }
 
+  // 地図上のPOI(お店アイコン)タップ時のみ登録フォームを開く。
+  // 何もない場所のタップはダブルタップズーム等の誤操作になりやすいため何もしない
+  const handleMapClick = (e: MapMouseEvent) => {
+    closeAll()
+    const placeId = e.detail.placeId
+    if (!placeId || !places) return
+    e.stop() // Googleマップ標準のPOI情報ウィンドウを抑止
+    void (async () => {
+      const place = new places.Place({ id: placeId })
+      await place.fetchFields({
+        fields: ['displayName', 'formattedAddress', 'location', 'id'],
+      })
+      if (!place.location) return
+      setDraft({
+        position: { lat: place.location.lat(), lng: place.location.lng() },
+        name: place.displayName ?? '',
+        address: place.formattedAddress ?? null,
+        googlePlaceId: place.id,
+      })
+    })()
+  }
+
   const filteredShops = shops.filter(
     (s) =>
       (statusFilter === 'all' || s.status === statusFilter) &&
@@ -106,17 +139,14 @@ export function MapScreen() {
   const formOpen = draft !== null || editingShop !== null
 
   return (
-    <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
+    <>
       <Map
         style={{ width: '100%', height: '100%' }}
         mapId="DEMO_MAP_ID"
         defaultCenter={TOKYO_STATION}
         defaultZoom={14}
         gestureHandling="greedy"
-        onClick={(e) => {
-          closeAll()
-          setDraft({ position: e.detail.latLng ?? TOKYO_STATION })
-        }}
+        onClick={handleMapClick}
       >
         <PanTo target={panTarget} />
 
@@ -261,6 +291,6 @@ export function MapScreen() {
       >
         ログアウト
       </button>
-    </APIProvider>
+    </>
   )
 }
