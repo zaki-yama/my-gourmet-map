@@ -173,6 +173,20 @@ body {
   white-space: pre-wrap;
 }
 
+.shop-info-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.shop-info-actions .text-button {
+  padding: 0;
+}
+
+.text-button.danger {
+  color: #dc2626;
+}
+
 .genre-chip {
   display: inline-block;
   color: #fff;

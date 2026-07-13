@@ -6,24 +6,30 @@ import {
   type Genre,
   type LatLng,
   type ShopStatus,
+  type ShopWithGenre,
 } from '../types'
 
 const NEW_GENRE = '__new__'
 
 type Props = {
-  position: LatLng
+  /** 新規登録時のピン位置。editShop指定時は不要 */
+  position?: LatLng
+  /** 指定すると編集モードになる */
+  editShop?: ShopWithGenre
   genres: Genre[]
   onSaved: () => void
   onCancel: () => void
 }
 
-export function ShopForm({ position, genres, onSaved, onCancel }: Props) {
-  const [name, setName] = useState('')
-  const [genreChoice, setGenreChoice] = useState('')
+export function ShopForm({ position, editShop, genres, onSaved, onCancel }: Props) {
+  const [name, setName] = useState(editShop?.name ?? '')
+  const [genreChoice, setGenreChoice] = useState(editShop?.genre_id ?? '')
   const [newGenreName, setNewGenreName] = useState('')
-  const [status, setStatus] = useState<ShopStatus>('want_to_go')
-  const [rating, setRating] = useState<number | null>(null)
-  const [memo, setMemo] = useState('')
+  const [status, setStatus] = useState<ShopStatus>(
+    (editShop?.status as ShopStatus) ?? 'want_to_go',
+  )
+  const [rating, setRating] = useState<number | null>(editShop?.rating ?? null)
+  const [memo, setMemo] = useState(editShop?.memo ?? '')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -49,16 +55,27 @@ export function ShopForm({ position, genres, onSaved, onCancel }: Props) {
         genreId = data.id
       }
 
-      const { error: shopError } = await supabase.from('shops').insert({
+      const values = {
         name: name.trim(),
         genre_id: genreId,
         status,
         rating,
         memo: memo.trim() || null,
-        lat: position.lat,
-        lng: position.lng,
-      })
-      if (shopError) throw shopError
+      }
+
+      if (editShop) {
+        const { error } = await supabase
+          .from('shops')
+          .update(values)
+          .eq('id', editShop.id)
+        if (error) throw error
+      } else {
+        if (!position) throw new Error('位置が指定されていません')
+        const { error } = await supabase
+          .from('shops')
+          .insert({ ...values, lat: position.lat, lng: position.lng })
+        if (error) throw error
+      }
 
       onSaved()
     } catch (err) {
@@ -70,7 +87,7 @@ export function ShopForm({ position, genres, onSaved, onCancel }: Props) {
   return (
     <form className="shop-form" onSubmit={handleSubmit}>
       <div className="shop-form-header">
-        <strong>店を登録</strong>
+        <strong>{editShop ? '店を編集' : '店を登録'}</strong>
         <button type="button" className="text-button" onClick={onCancel}>
           キャンセル
         </button>
@@ -82,7 +99,7 @@ export function ShopForm({ position, genres, onSaved, onCancel }: Props) {
         value={name}
         onChange={(e) => setName(e.target.value)}
         required
-        autoFocus
+        autoFocus={!editShop}
       />
 
       <div className="form-row">

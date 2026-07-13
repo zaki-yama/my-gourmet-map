@@ -11,6 +11,7 @@ import {
   STATUS_LABELS,
   type Genre,
   type LatLng,
+  type ShopStatus,
   type ShopWithGenre,
 } from '../types'
 import { ShopForm } from './ShopForm'
@@ -23,6 +24,7 @@ export function MapScreen() {
   const [genres, setGenres] = useState<Genre[]>([])
   const [draftPin, setDraftPin] = useState<LatLng | null>(null)
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null)
+  const [editingShop, setEditingShop] = useState<ShopWithGenre | null>(null)
 
   const loadData = useCallback(async () => {
     const [shopsRes, genresRes] = await Promise.all([
@@ -37,7 +39,25 @@ export function MapScreen() {
     void loadData()
   }, [loadData])
 
+  const closeAll = () => {
+    setDraftPin(null)
+    setSelectedShopId(null)
+    setEditingShop(null)
+  }
+
+  const handleDelete = async (shop: ShopWithGenre) => {
+    if (!window.confirm(`「${shop.name}」を削除しますか?`)) return
+    const { error } = await supabase.from('shops').delete().eq('id', shop.id)
+    if (error) {
+      window.alert(`削除に失敗しました: ${error.message}`)
+      return
+    }
+    closeAll()
+    void loadData()
+  }
+
   const selectedShop = shops.find((s) => s.id === selectedShopId)
+  const formOpen = draftPin !== null || editingShop !== null
 
   return (
     <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
@@ -48,7 +68,7 @@ export function MapScreen() {
         defaultZoom={14}
         gestureHandling="greedy"
         onClick={(e) => {
-          setSelectedShopId(null)
+          closeAll()
           setDraftPin(e.detail.latLng)
         }}
       >
@@ -57,7 +77,7 @@ export function MapScreen() {
             key={shop.id}
             position={{ lat: shop.lat, lng: shop.lng }}
             onClick={() => {
-              setDraftPin(null)
+              closeAll()
               setSelectedShopId(shop.id)
             }}
           >
@@ -72,7 +92,7 @@ export function MapScreen() {
 
         {draftPin && <AdvancedMarker position={draftPin} />}
 
-        {selectedShop && (
+        {selectedShop && !editingShop && (
           <InfoWindow
             position={{ lat: selectedShop.lat, lng: selectedShop.lng }}
             pixelOffset={[0, -36]}
@@ -89,24 +109,43 @@ export function MapScreen() {
                     {selectedShop.genres.name}
                   </span>
                 )}
-                <span>{STATUS_LABELS[selectedShop.status as 'want_to_go' | 'visited']}</span>
-                {selectedShop.rating && <span> {'★'.repeat(selectedShop.rating)}</span>}
+                <span>{STATUS_LABELS[selectedShop.status as ShopStatus]}</span>
+                {selectedShop.rating && (
+                  <span> {'★'.repeat(selectedShop.rating)}</span>
+                )}
               </div>
               {selectedShop.memo && <p>{selectedShop.memo}</p>}
+              <div className="shop-info-actions">
+                <button
+                  type="button"
+                  className="text-button"
+                  onClick={() => setEditingShop(selectedShop)}
+                >
+                  編集
+                </button>
+                <button
+                  type="button"
+                  className="text-button danger"
+                  onClick={() => void handleDelete(selectedShop)}
+                >
+                  削除
+                </button>
+              </div>
             </div>
           </InfoWindow>
         )}
       </Map>
 
-      {draftPin && (
+      {formOpen && (
         <ShopForm
-          position={draftPin}
+          position={draftPin ?? undefined}
+          editShop={editingShop ?? undefined}
           genres={genres}
           onSaved={() => {
-            setDraftPin(null)
+            closeAll()
             void loadData()
           }}
-          onCancel={() => setDraftPin(null)}
+          onCancel={closeAll}
         />
       )}
 
