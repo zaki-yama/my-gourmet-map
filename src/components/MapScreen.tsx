@@ -18,7 +18,12 @@ import {
   type ShopStatus,
   type ShopWithGenre,
 } from '../types'
-import { FilterBar, type GenreFilter, type StatusFilter } from './FilterBar'
+import {
+  FilterBar,
+  type GenreFilter,
+  type RatingFilter,
+  type StatusFilter,
+} from './FilterBar'
 import { SearchBox } from './SearchBox'
 import { ShopDetail } from './ShopDetail'
 import { ShopForm } from './ShopForm'
@@ -41,7 +46,11 @@ function PanTo({ target }: { target: LatLng | null }) {
 
 export function MapScreen() {
   return (
-    <APIProvider apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}>
+    <APIProvider
+      apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}
+      language="ja"
+      region="JP"
+    >
       <MapScreenContent />
     </APIProvider>
   )
@@ -57,6 +66,7 @@ function MapScreenContent() {
   const [detailShopId, setDetailShopId] = useState<string | null>(null)
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('all')
   const [genreFilter, setGenreFilter] = useState<GenreFilter>('all')
+  const [ratingFilter, setRatingFilter] = useState<RatingFilter>('all')
   const [view, setView] = useState<'map' | 'list'>('map')
   const [panTarget, setPanTarget] = useState<LatLng | null>(null)
 
@@ -114,7 +124,7 @@ function MapScreenContent() {
     if (!placeId || !places) return
     e.stop() // Googleマップ標準のPOI情報ウィンドウを抑止
     void (async () => {
-      const place = new places.Place({ id: placeId })
+      const place = new places.Place({ id: placeId, requestedLanguage: 'ja' })
       await place.fetchFields({
         fields: ['displayName', 'formattedAddress', 'location', 'id'],
       })
@@ -131,7 +141,8 @@ function MapScreenContent() {
   const filteredShops = shops.filter(
     (s) =>
       (statusFilter === 'all' || s.status === statusFilter) &&
-      (genreFilter === 'all' || s.genre_id === genreFilter),
+      (genreFilter === 'all' || s.genre_id === genreFilter) &&
+      (ratingFilter === 'all' || (s.rating ?? 0) >= ratingFilter),
   )
 
   const selectedShop = shops.find((s) => s.id === selectedShopId)
@@ -239,8 +250,10 @@ function MapScreenContent() {
         genres={genres}
         statusFilter={statusFilter}
         genreFilter={genreFilter}
+        ratingFilter={ratingFilter}
         onChangeStatus={setStatusFilter}
         onChangeGenre={setGenreFilter}
+        onChangeRating={setRatingFilter}
       />
 
       {view === 'list' && (
