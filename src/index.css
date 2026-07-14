@@ -678,6 +678,38 @@ body {
   z-index: 6;
 }
 
+.zoom-controls {
+  position: fixed;
+  bottom: 140px;
+  right: 16px;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  overflow: hidden;
+  z-index: 6;
+}
+
+.zoom-controls button {
+  width: 46px;
+  height: 44px;
+  border: none;
+  background: none;
+  font-size: 21px;
+  color: #444;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.zoom-controls button:active {
+  background: #f1f3f4;
+}
+
+.zoom-controls button + button {
+  border-top: 1px solid #eee;
+}
+
 .locate-button {
   position: fixed;
   bottom: 80px;

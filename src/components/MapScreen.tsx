@@ -18,7 +18,6 @@ import {
   type ShopStatus,
   type ShopWithGenre,
 } from '../types'
-import { DoubleTapDragZoom } from './DoubleTapDragZoom'
 import {
   FilterBar,
   type GenreFilter,
@@ -58,6 +57,7 @@ export function MapScreen() {
 }
 
 function MapScreenContent() {
+  const map = useMap()
   const places = useMapsLibrary('places')
   const [shops, setShops] = useState<ShopWithGenre[]>([])
   const [genres, setGenres] = useState<Genre[]>([])
@@ -143,6 +143,11 @@ function MapScreenContent() {
     })()
   }
 
+  const zoomBy = (delta: number) => {
+    if (!map) return
+    map.setZoom(Math.round(map.getZoom() ?? 14) + delta)
+  }
+
   const handleLocate = () => {
     if (!navigator.geolocation) {
       window.alert('この端末では位置情報を利用できません')
@@ -184,7 +189,6 @@ function MapScreenContent() {
         onClick={handleMapClick}
       >
         <PanTo target={panTarget} />
-        <DoubleTapDragZoom />
 
         {userPos && (
           <AdvancedMarker position={userPos} zIndex={5}>
@@ -382,14 +386,24 @@ function MapScreenContent() {
       )}
 
       {view === 'map' && (
-        <button
-          type="button"
-          className="locate-button"
-          aria-label="現在地へ移動"
-          onClick={handleLocate}
-        >
-          ◎
-        </button>
+        <>
+          <div className="zoom-controls">
+            <button type="button" aria-label="拡大" onClick={() => zoomBy(1)}>
+              ＋
+            </button>
+            <button type="button" aria-label="縮小" onClick={() => zoomBy(-1)}>
+              −
+            </button>
+          </div>
+          <button
+            type="button"
+            className="locate-button"
+            aria-label="現在地へ移動"
+            onClick={handleLocate}
+          >
+            ◎
+          </button>
+        </>
       )}
 
       <button
