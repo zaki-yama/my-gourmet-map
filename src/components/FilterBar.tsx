@@ -31,23 +31,11 @@ export function FilterBar({
 }: Props) {
   const [openSheet, setOpenSheet] = useState<'genre' | 'rating' | null>(null)
   const selectedGenre = genres.find((g) => g.id === genreFilter)
-  const allActive =
-    statusFilter === 'all' && genreFilter === 'all' && ratingFilter === 'all'
 
+  // 「すべて」チップは廃止: 何も選択していない状態 = 全件表示
   return (
     <>
       <div className="filter-bar">
-        <button
-          type="button"
-          className={`chip ${allActive ? 'active' : ''}`}
-          onClick={() => {
-            onChangeStatus('all')
-            onChangeGenre('all')
-            onChangeRating('all')
-          }}
-        >
-          すべて
-        </button>
         {(Object.keys(STATUS_LABELS) as ShopStatus[]).map((s) => (
           <button
             key={s}
