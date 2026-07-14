@@ -18,6 +18,7 @@ import {
   type ShopStatus,
   type ShopWithGenre,
 } from '../types'
+import { DoubleTapDragZoom } from './DoubleTapDragZoom'
 import {
   FilterBar,
   type GenreFilter,
@@ -69,6 +70,10 @@ function MapScreenContent() {
   const [ratingFilter, setRatingFilter] = useState<RatingFilter>('all')
   const [view, setView] = useState<'map' | 'list'>('map')
   const [panTarget, setPanTarget] = useState<LatLng | null>(null)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [userPos, setUserPos] = useState<LatLng | null>(null)
+  const [searchResults, setSearchResults] = useState<DraftShop[]>([])
+  const [searchQuery, setSearchQuery] = useState('')
 
   const loadData = useCallback(async () => {
     const [shopsRes, genresRes] = await Promise.all([
@@ -138,6 +143,25 @@ function MapScreenContent() {
     })()
   }
 
+  const handleLocate = () => {
+    if (!navigator.geolocation) {
+      window.alert('この端末では位置情報を利用できません')
+      return
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const p = { lat: pos.coords.latitude, lng: pos.coords.longitude }
+        setUserPos(p)
+        setPanTarget(p)
+      },
+      () =>
+        window.alert(
+          '現在地を取得できませんでした。位置情報の許可を確認してください。',
+        ),
+      { enableHighAccuracy: true, timeout: 10000 },
+    )
+  }
+
   const filteredShops = shops.filter(
     (s) =>
       (statusFilter === 'all' || s.status === statusFilter) &&
@@ -160,6 +184,27 @@ function MapScreenContent() {
         onClick={handleMapClick}
       >
         <PanTo target={panTarget} />
+        <DoubleTapDragZoom />
+
+        {userPos && (
+          <AdvancedMarker position={userPos} zIndex={5}>
+            <div className="user-location-dot" />
+          </AdvancedMarker>
+        )}
+
+        {/* キーワード検索の仮ピン(タップで登録フォームを開く) */}
+        {searchResults.map((r) => (
+          <AdvancedMarker
+            key={r.googlePlaceId}
+            position={r.position}
+            onClick={() => {
+              closeAll()
+              setDraft(r)
+            }}
+          >
+            <Pin background="#3b82f6" borderColor="#fff" glyphColor="#fff" />
+          </AdvancedMarker>
+        ))}
 
         {filteredShops.map((shop) => (
           <AdvancedMarker
@@ -244,7 +289,36 @@ function MapScreenContent() {
           setView('map')
           setDraft(d)
         }}
+        onKeywordResults={(results, query) => {
+          closeAll()
+          setView('map')
+          setSearchResults(results)
+          setSearchQuery(query)
+        }}
+        activeQuery={searchQuery}
       />
+
+      <button
+        type="button"
+        className="menu-button"
+        aria-label="メニュー"
+        onClick={() => setMenuOpen(!menuOpen)}
+      >
+        ⋮
+      </button>
+      {menuOpen && (
+        <>
+          <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />
+          <div className="app-menu">
+            <button
+              type="button"
+              onClick={() => void supabase.auth.signOut()}
+            >
+              ログアウト
+            </button>
+          </div>
+        </>
+      )}
 
       <FilterBar
         genres={genres}
@@ -255,6 +329,24 @@ function MapScreenContent() {
         onChangeGenre={setGenreFilter}
         onChangeRating={setRatingFilter}
       />
+
+      {view === 'map' && searchResults.length > 0 && (
+        <div className="search-hits">
+          <span>
+            「{searchQuery}」{searchResults.length}件
+          </span>
+          <button
+            type="button"
+            aria-label="検索結果を消す"
+            onClick={() => {
+              setSearchResults([])
+              setSearchQuery('')
+            }}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {view === 'list' && (
         <ShopList
@@ -289,20 +381,23 @@ function MapScreenContent() {
         />
       )}
 
+      {view === 'map' && (
+        <button
+          type="button"
+          className="locate-button"
+          aria-label="現在地へ移動"
+          onClick={handleLocate}
+        >
+          ◎
+        </button>
+      )}
+
       <button
         type="button"
         className="view-toggle"
         onClick={() => setView(view === 'map' ? 'list' : 'map')}
       >
         {view === 'map' ? '☰ リスト' : '🗺 地図'}
-      </button>
-
-      <button
-        type="button"
-        className="signout-button"
-        onClick={() => void supabase.auth.signOut()}
-      >
-        ログアウト
       </button>
     </>
   )

@@ -4,13 +4,18 @@ import type { DraftShop } from '../types'
 
 type Props = {
   onSelect: (draft: DraftShop) => void
+  /** キーワード検索(Enter)の結果。地図に仮ピンとして表示する */
+  onKeywordResults: (results: DraftShop[], query: string) => void
+  /** 仮ピン表示中の検索キーワード(トリガーに表示する) */
+  activeQuery: string
 }
 
-export function SearchBox({ onSelect }: Props) {
+export function SearchBox({ onSelect, onKeywordResults, activeQuery }: Props) {
   const map = useMap()
   const places = useMapsLibrary('places')
   const [open, setOpen] = useState(false)
   const [input, setInput] = useState('')
+  const [searching, setSearching] = useState(false)
   const [suggestions, setSuggestions] = useState<
     google.maps.places.AutocompleteSuggestion[]
   >([])
@@ -72,6 +77,50 @@ export function SearchBox({ onSelect }: Props) {
     })
   }
 
+  // Enter(キーボードの「検索」)でキーワード検索し、結果を地図に仮ピン表示する
+  const handleKeywordSearch = async () => {
+    const query = input.trim()
+    if (!places || !query || searching) return
+
+    setSearching(true)
+    try {
+      const { places: results } = await places.Place.searchByText({
+        textQuery: query,
+        fields: ['displayName', 'formattedAddress', 'location', 'id'],
+        locationBias: map?.getBounds() ?? undefined,
+        language: 'ja',
+        region: 'jp',
+        maxResultCount: 15,
+      })
+
+      const drafts: DraftShop[] = results
+        .filter((p) => p.location)
+        .map((p) => ({
+          position: { lat: p.location!.lat(), lng: p.location!.lng() },
+          name: p.displayName ?? '',
+          address: p.formattedAddress ?? null,
+          googlePlaceId: p.id,
+        }))
+
+      if (drafts.length === 0) {
+        window.alert(`「${query}」に一致する場所が見つかりませんでした`)
+        return
+      }
+
+      if (map) {
+        const bounds = new google.maps.LatLngBounds()
+        drafts.forEach((d) => bounds.extend(d.position))
+        map.fitBounds(bounds, 80)
+      }
+      close()
+      onKeywordResults(drafts, query)
+    } catch {
+      window.alert('検索に失敗しました。時間をおいて再度お試しください。')
+    } finally {
+      setSearching(false)
+    }
+  }
+
   if (!open) {
     return (
       <div className="search-box">
@@ -80,7 +129,7 @@ export function SearchBox({ onSelect }: Props) {
           className="search-box-trigger"
           onClick={() => setOpen(true)}
         >
-          🔍 店名で検索
+          🔍 {activeQuery || '店名・キーワードで検索'}
         </button>
       </div>
     )
@@ -88,7 +137,13 @@ export function SearchBox({ onSelect }: Props) {
 
   return (
     <div className="search-overlay">
-      <div className="search-overlay-header">
+      <form
+        className="search-overlay-header"
+        onSubmit={(e) => {
+          e.preventDefault()
+          void handleKeywordSearch()
+        }}
+      >
         <button
           type="button"
           className="search-back-button"
@@ -99,13 +154,33 @@ export function SearchBox({ onSelect }: Props) {
         </button>
         <input
           type="search"
-          placeholder="店名で検索"
+          placeholder="店名・キーワードで検索"
           value={input}
           autoFocus
+          enterKeyHint="search"
           onChange={(e) => setInput(e.target.value)}
         />
-      </div>
+      </form>
       <ul className="search-overlay-results">
+        {input.trim() && (
+          <li>
+            <button
+              type="button"
+              className="keyword-search-row"
+              onClick={() => void handleKeywordSearch()}
+              disabled={searching}
+            >
+              <span className="search-result-icon">🔍</span>
+              <span className="search-result-texts">
+                <span className="search-result-main">
+                  {searching
+                    ? '検索中…'
+                    : `「${input.trim()}」を周辺で検索して地図に表示`}
+                </span>
+              </span>
+            </button>
+          </li>
+        )}
         {suggestions.map((s, i) => (
           <li key={s.placePrediction?.placeId ?? i}>
             <button type="button" onClick={() => void handleSelect(s)}>
