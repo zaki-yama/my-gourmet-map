@@ -24,6 +24,7 @@ import {
   type RatingFilter,
   type StatusFilter,
 } from './FilterBar'
+import { ImportScreen } from './ImportScreen'
 import { SearchBox } from './SearchBox'
 import { ShopDetail } from './ShopDetail'
 import { ShopForm } from './ShopForm'
@@ -71,6 +72,7 @@ function MapScreenContent() {
   const [view, setView] = useState<'map' | 'list'>('map')
   const [panTarget, setPanTarget] = useState<LatLng | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [userPos, setUserPos] = useState<LatLng | null>(null)
   const [searchResults, setSearchResults] = useState<DraftShop[]>([])
   const [searchQuery, setSearchQuery] = useState('')
@@ -344,6 +346,16 @@ function MapScreenContent() {
           <div className="app-menu">
             <button
               type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                closeAll()
+                setImportOpen(true)
+              }}
+            >
+              Googleマップのリストを取り込む
+            </button>
+            <button
+              type="button"
               onClick={() => void supabase.auth.signOut()}
             >
               ログアウト
@@ -388,6 +400,21 @@ function MapScreenContent() {
             setSelectedShopId(shop.id)
             setPanTarget({ lat: shop.lat, lng: shop.lng })
           }}
+        />
+      )}
+
+      {importOpen && (
+        <ImportScreen
+          genres={genres}
+          existingPlaceIds={
+            new Set(
+              shops
+                .map((s) => s.google_place_id)
+                .filter((id): id is string => id !== null),
+            )
+          }
+          onClose={() => setImportOpen(false)}
+          onImported={() => void loadData()}
         />
       )}
 
