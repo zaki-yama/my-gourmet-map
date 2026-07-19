@@ -9,6 +9,9 @@ export type ShopStatus = 'want_to_go' | 'visited'
 
 export type LatLng = { lat: number; lng: number }
 
+// ジャンル未設定の店に使うピンの色
+export const DEFAULT_PIN_COLOR = '#9ca3af'
+
 /** 新規登録フォームに渡す下書き。検索経由なら店名などがプリフィルされる */
 export type DraftShop = {
   position: LatLng

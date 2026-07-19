@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import {
+  DEFAULT_PIN_COLOR,
   STATUS_LABELS,
   type DraftShop,
   type Genre,
@@ -31,7 +32,6 @@ import { ShopForm } from './ShopForm'
 import { ShopList } from './ShopList'
 
 const TOKYO_STATION = { lat: 35.681236, lng: 139.767125 }
-const DEFAULT_PIN_COLOR = '#9ca3af'
 
 /** リストから選んだ店へ地図を移動させるためのヘルパー */
 function PanTo({ target }: { target: LatLng | null }) {
@@ -197,7 +197,8 @@ function MapScreenContent() {
   const filteredShops = shops.filter(
     (s) =>
       (statusFilter === 'all' || s.status === statusFilter) &&
-      (genreFilter === 'all' || s.genre_id === genreFilter) &&
+      (genreFilter === 'all' ||
+        (genreFilter === 'none' ? s.genre_id === null : s.genre_id === genreFilter)) &&
       (ratingFilter === 'all' || (s.rating ?? 0) >= ratingFilter),
   )
 
@@ -246,12 +247,21 @@ function MapScreenContent() {
               setSelectedShopId(shop.id)
             }}
           >
-            <Pin
-              background={shop.genres?.color ?? DEFAULT_PIN_COLOR}
-              borderColor="#fff"
-              glyphColor="#fff"
-              glyph={shop.status === 'visited' ? '★' : '☆'}
-            />
+            {shop.genres?.emoji ? (
+              <div
+                className={`emoji-marker ${shop.status === 'visited' ? 'filled' : 'outline'}`}
+                style={{ '--genre-color': shop.genres.color } as React.CSSProperties}
+              >
+                <span className="emoji-marker-glyph">{shop.genres.emoji}</span>
+              </div>
+            ) : (
+              <Pin
+                background={shop.genres?.color ?? DEFAULT_PIN_COLOR}
+                borderColor="#fff"
+                glyphColor="#fff"
+                glyph={shop.status === 'visited' ? '★' : '☆'}
+              />
+            )}
           </AdvancedMarker>
         ))}
 
@@ -372,6 +382,7 @@ function MapScreenContent() {
         onChangeStatus={setStatusFilter}
         onChangeGenre={setGenreFilter}
         onChangeRating={setRatingFilter}
+        onGenresChanged={() => void loadData()}
       />
 
       {view === 'map' && searchResults.length > 0 && (

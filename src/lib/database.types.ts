@@ -43,6 +43,7 @@ export type Database = {
         Row: {
           color: string
           created_at: string
+          emoji: string | null
           id: string
           name: string
           sort_order: number
@@ -51,6 +52,7 @@ export type Database = {
         Insert: {
           color?: string
           created_at?: string
+          emoji?: string | null
           id?: string
           name: string
           sort_order?: number
@@ -59,6 +61,7 @@ export type Database = {
         Update: {
           color?: string
           created_at?: string
+          emoji?: string | null
           id?: string
           name?: string
           sort_order?: number
