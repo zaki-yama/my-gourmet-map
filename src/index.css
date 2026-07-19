@@ -168,6 +168,14 @@ body {
   max-width: 220px;
 }
 
+.shop-info-photo {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
 .shop-info p {
   margin: 0;
   white-space: pre-wrap;

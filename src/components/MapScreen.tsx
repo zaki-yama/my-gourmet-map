@@ -74,6 +74,7 @@ function MapScreenContent() {
   const [userPos, setUserPos] = useState<LatLng | null>(null)
   const [searchResults, setSearchResults] = useState<DraftShop[]>([])
   const [searchQuery, setSearchQuery] = useState('')
+  const [infoPhotoUrl, setInfoPhotoUrl] = useState<string | null>(null)
 
   const loadData = useCallback(async () => {
     const [shopsRes, genresRes] = await Promise.all([
@@ -90,6 +91,30 @@ function MapScreenContent() {
   useEffect(() => {
     void loadData()
   }, [loadData])
+
+  // 吹き出しのヘッダー画像用に、選択中の店の最新写真の署名付きURLを取る
+  useEffect(() => {
+    setInfoPhotoUrl(null)
+    if (!selectedShopId) return
+    let cancelled = false
+    void (async () => {
+      const { data } = await supabase
+        .from('photos')
+        .select('storage_path')
+        .eq('shop_id', selectedShopId)
+        .order('created_at', { ascending: false })
+        .limit(1)
+      const path = data?.[0]?.storage_path
+      if (!path || cancelled) return
+      const { data: signed } = await supabase.storage
+        .from('photos')
+        .createSignedUrl(path, 3600)
+      if (!cancelled && signed) setInfoPhotoUrl(signed.signedUrl)
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [selectedShopId])
 
   const closeAll = () => {
     setDraft(null)
@@ -237,6 +262,9 @@ function MapScreenContent() {
             onCloseClick={() => setSelectedShopId(null)}
           >
             <div className="shop-info">
+              {infoPhotoUrl && (
+                <img className="shop-info-photo" src={infoPhotoUrl} alt="" />
+              )}
               <strong>{selectedShop.name}</strong>
               <div>
                 {selectedShop.genres && (
