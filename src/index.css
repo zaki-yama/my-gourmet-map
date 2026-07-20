@@ -197,6 +197,16 @@ body {
   white-space: pre-wrap;
 }
 
+.place-open {
+  color: #1e8e3e;
+  font-weight: 600;
+}
+
+.place-closed {
+  color: #dc2626;
+  font-weight: 600;
+}
+
 .shop-info-actions {
   display: flex;
   gap: 12px;

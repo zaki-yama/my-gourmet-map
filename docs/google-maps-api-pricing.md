@@ -16,9 +16,11 @@
 |---|---|---|---|---|
 | Autocomplete Requests | `SearchBox.tsx`: キーワード入力中の候補取得(`AutocompleteSuggestion.fetchAutocompleteSuggestions`) | 10,000件/月 | $2.83 / 1,000件 | [pricing#places-pricing](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing) |
 | Places API Text Search (New) — Essentials(IDs Only) は不適用、`displayName`/`formattedAddress`/`location`を取得するため実質 **Pro** ティア扱いの可能性が高い | `SearchBox.tsx`: キーワード検索結果一覧 / `ImportScreen.tsx`: Google Takeout CSVの店名照合(`Place.searchByText`) | (Pro想定) 5,000件/月 | $13.60 / 1,000件(要検証) | [pricing#places-pricing](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing) / [Text Search field-mask doc](https://developers.google.com/maps/documentation/places/web-service/text-search) |
-| Places API Place Details (New) — `displayName`/`formattedAddress`/`location`/`id`を取得。Essentials(10,000件無料)かProかは資料により記述が割れている | `MapScreen.tsx`: POIタップ時の軽量プレビュー(`Place.fetchFields`) / `SearchBox.tsx`: 検索結果選択後の詳細取得 | 5,000〜10,000件/月(要検証) | $13.60〜$16.00 / 1,000件(要検証) | [pricing#places-pricing](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing) / [Place Details field-mask doc](https://developers.google.com/maps/documentation/places/web-service/place-details) |
+| Places API Place Details (New) — Basic — `displayName`/`formattedAddress`/`location`/`id`のみ。Essentials(10,000件無料)かProかは資料により記述が割れている | `SearchBox.tsx`: 検索結果選択後の詳細取得(`Place.fetchFields`) | 5,000〜10,000件/月(要検証) | $13.60〜$16.00 / 1,000件(要検証) | [pricing#places-pricing](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing) / [Place Details field-mask doc](https://developers.google.com/maps/documentation/places/web-service/place-details) |
+| Places API Place Details (New) — **Atmosphere Data** — 上記Basicに加え`photos`/`rating`/`userRatingCount`/`regularOpeningHours`(および`isOpen()`)を取得。Enterprise + Atmosphereティア相当 | `MapScreen.tsx`: POIタップ時のプレビューカード(写真・評価・営業中/時間外の表示) | 1,000件/月 | $20.00 / 1,000件(要検証) | [pricing#places-pricing](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing) |
+| Places API Place Details Photos — `photo.getURI()` で実際に画像を取得する際に別課金される可能性が高い(メタデータ取得とは別SKU) | `MapScreen.tsx`: プレビューカードの写真表示 | 1,000件/月(未検証) | 未確認 | [pricing#places-pricing](https://developers.google.com/maps/billing-and-pricing/pricing#places-pricing) |
 
-写真・評価・営業時間などの **Atmosphere Data** は現状どこでも取得していない(コスト・外部遷移が必要になるUXの兼ね合いで見送り済み。詳細は開発ジャーナル参照)。Atmosphere Data相当のSKUは無料枠が1,000件/月とかなり少なく、単価もEssentialsの約5倍になる。
+写真・評価・営業時間などの **Atmosphere Data** は、当初はコスト・外部遷移UXとの兼ね合いで見送っていたが、2026-07-20にPOIプレビューカードへ組み込んだ(経緯は開発ジャーナル参照)。Atmosphere Data相当のSKUは無料枠が1,000件/月とかなり少なく、単価もBasicの約5倍になる点は変わらず留意が必要。
 
 ## 個人利用での目安
 

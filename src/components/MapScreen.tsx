@@ -33,6 +33,14 @@ import { ShopList } from './ShopList'
 
 const TOKYO_STATION = { lat: 35.681236, lng: 139.767125 }
 
+/** POIタップ時のプレビューカード用。Atmosphere Data(写真・評価・営業時間)を含む */
+type PlacePreview = DraftShop & {
+  photoUrl: string | null
+  rating: number | null
+  userRatingCount: number | null
+  openNow: boolean | null
+}
+
 /** リストから選んだ店へ地図を移動させるためのヘルパー */
 function PanTo({ target }: { target: LatLng | null }) {
   const map = useMap()
@@ -63,7 +71,7 @@ function MapScreenContent() {
   const [shops, setShops] = useState<ShopWithGenre[]>([])
   const [genres, setGenres] = useState<Genre[]>([])
   const [draft, setDraft] = useState<DraftShop | null>(null)
-  const [placePreview, setPlacePreview] = useState<DraftShop | null>(null)
+  const [placePreview, setPlacePreview] = useState<PlacePreview | null>(null)
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null)
   const [editingShop, setEditingShop] = useState<ShopWithGenre | null>(null)
   const [detailShopId, setDetailShopId] = useState<string | null>(null)
@@ -158,17 +166,31 @@ function MapScreenContent() {
     if (!placeId || !places) return
     e.stop() // Googleマップ標準のPOI情報ウィンドウを抑止
     void (async () => {
-      // 名前・住所・位置情報のみ(Basic Data)を取得。写真や評価などの追加課金対象データは取得しない
+      // 写真・評価・営業時間(Atmosphere Data)を含む。課金体系は docs/google-maps-api-pricing.md 参照
       const place = new places.Place({ id: placeId, requestedLanguage: 'ja' })
       await place.fetchFields({
-        fields: ['displayName', 'formattedAddress', 'location', 'id'],
+        fields: [
+          'displayName',
+          'formattedAddress',
+          'location',
+          'id',
+          'photos',
+          'rating',
+          'userRatingCount',
+          'regularOpeningHours',
+        ],
       })
       if (!place.location) return
+      const openNow = (await place.isOpen()) ?? null
       setPlacePreview({
         position: { lat: place.location.lat(), lng: place.location.lng() },
         name: place.displayName ?? '',
         address: place.formattedAddress ?? null,
         googlePlaceId: place.id,
+        photoUrl: place.photos?.[0]?.getURI({ maxWidth: 480 }) ?? null,
+        rating: place.rating ?? null,
+        userRatingCount: place.userRatingCount ?? null,
+        openNow,
       })
     })()
   }
@@ -279,7 +301,33 @@ function MapScreenContent() {
               onCloseClick={() => setPlacePreview(null)}
             >
               <div className="shop-info">
+                {placePreview.photoUrl && (
+                  <img
+                    className="shop-info-photo"
+                    src={placePreview.photoUrl}
+                    alt=""
+                  />
+                )}
                 <strong>{placePreview.name}</strong>
+                <div>
+                  {placePreview.rating != null && (
+                    <span>
+                      ★{placePreview.rating.toFixed(1)}
+                      {placePreview.userRatingCount != null &&
+                        `(${placePreview.userRatingCount})`}
+                    </span>
+                  )}
+                  {placePreview.openNow != null && (
+                    <span
+                      className={
+                        placePreview.openNow ? 'place-open' : 'place-closed'
+                      }
+                    >
+                      {' '}
+                      {placePreview.openNow ? '営業中' : '営業時間外'}
+                    </span>
+                  )}
+                </div>
                 {placePreview.address && (
                   <p className="shop-address">{placePreview.address}</p>
                 )}
