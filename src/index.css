@@ -86,6 +86,25 @@ body {
   gap: 8px;
 }
 
+.genre-select-trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  font-size: 16px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  box-sizing: border-box;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.genre-select-trigger .chip-caret {
+  margin-left: auto;
+}
+
 .status-toggle {
   display: flex;
   gap: 8px;
@@ -483,17 +502,31 @@ body {
   color: #1a73e8;
 }
 
-.genre-sheet-list li.genre-row,
-.genre-sheet-list li.genre-edit-row {
+.genre-sheet-list .genre-row,
+.genre-sheet-list .genre-edit-row {
   display: flex;
   align-items: center;
   border-bottom: 1px solid #f1f3f4;
 }
 
-.genre-row button:first-child {
+.genre-row button:first-child,
+.genre-row-label {
   flex: 1;
   min-width: 0;
   border-bottom: none;
+}
+
+.genre-row-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  padding: 13px 4px;
+}
+
+.genre-sheet-sublist {
+  padding-left: 22px;
 }
 
 .icon-button {
@@ -528,13 +561,19 @@ body {
   width: 100%;
 }
 
-.genre-edit-form input[type='text'] {
+.genre-edit-form input[type='text'],
+.genre-edit-form select {
   font-size: 16px;
   padding: 10px 12px;
   border: 1px solid #d1d5db;
   border-radius: 8px;
   font-family: inherit;
   box-sizing: border-box;
+}
+
+.genre-edit-form select {
+  width: 100%;
+  background: #fff;
 }
 
 .genre-emoji-input {
@@ -941,15 +980,6 @@ body {
   flex-direction: column;
   gap: 8px;
   margin-bottom: 12px;
-}
-
-.import-controls select {
-  font-size: 16px;
-  padding: 10px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #fff;
-  font-family: inherit;
 }
 
 .import-rows {

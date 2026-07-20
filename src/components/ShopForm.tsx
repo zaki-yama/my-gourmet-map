@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import {
-  GENRE_COLORS,
+  DEFAULT_PIN_COLOR,
   STATUS_LABELS,
   type DraftShop,
   type Genre,
   type ShopStatus,
   type ShopWithGenre,
 } from '../types'
-
-const NEW_GENRE = '__new__'
+import { GenrePicker, type GenrePickerValue } from './GenrePicker'
 
 type Props = {
   /** 新規登録時の下書き(位置+検索経由ならプリフィル)。editShop指定時は不要 */
@@ -17,14 +16,25 @@ type Props = {
   /** 指定すると編集モードになる */
   editShop?: ShopWithGenre
   genres: Genre[]
+  /** ジャンルの追加・編集・削除後、一覧の再取得を依頼する */
+  onGenresChanged: () => void
   onSaved: () => void
   onCancel: () => void
 }
 
-export function ShopForm({ draft, editShop, genres, onSaved, onCancel }: Props) {
+export function ShopForm({
+  draft,
+  editShop,
+  genres,
+  onGenresChanged,
+  onSaved,
+  onCancel,
+}: Props) {
   const [name, setName] = useState(editShop?.name ?? draft?.name ?? '')
-  const [genreChoice, setGenreChoice] = useState(editShop?.genre_id ?? '')
-  const [newGenreName, setNewGenreName] = useState('')
+  const [genreId, setGenreId] = useState<string | null>(
+    editShop?.genre_id ?? null,
+  )
+  const [genrePickerOpen, setGenrePickerOpen] = useState(false)
   const [status, setStatus] = useState<ShopStatus>(
     (editShop?.status as ShopStatus) ?? 'want_to_go',
   )
@@ -33,28 +43,14 @@ export function ShopForm({ draft, editShop, genres, onSaved, onCancel }: Props) 
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const selectedGenre = genres.find((g) => g.id === genreId)
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setSaving(true)
     setError(null)
 
     try {
-      let genreId: string | null = genreChoice || null
-
-      if (genreChoice === NEW_GENRE) {
-        const { data, error } = await supabase
-          .from('genres')
-          .insert({
-            name: newGenreName.trim(),
-            color: GENRE_COLORS[genres.length % GENRE_COLORS.length],
-            sort_order: genres.length,
-          })
-          .select()
-          .single()
-        if (error) throw error
-        genreId = data.id
-      }
-
       const values = {
         name: name.trim(),
         genre_id: genreId,
@@ -112,29 +108,42 @@ export function ShopForm({ draft, editShop, genres, onSaved, onCancel }: Props) 
         autoFocus={!editShop}
       />
 
-      <div className="form-row">
-        <select
-          value={genreChoice}
-          onChange={(e) => setGenreChoice(e.target.value)}
-        >
-          <option value="">ジャンルなし</option>
-          {genres.map((g) => (
-            <option key={g.id} value={g.id}>
-              {g.name}
-            </option>
-          ))}
-          <option value={NEW_GENRE}>+ 新しいジャンル</option>
-        </select>
-        {genreChoice === NEW_GENRE && (
-          <input
-            type="text"
-            placeholder="ジャンル名"
-            value={newGenreName}
-            onChange={(e) => setNewGenreName(e.target.value)}
-            required
-          />
+      <button
+        type="button"
+        className="genre-select-trigger"
+        onClick={() => setGenrePickerOpen(true)}
+      >
+        {selectedGenre ? (
+          <>
+            {selectedGenre.emoji ?? (
+              <span
+                className="chip-dot"
+                style={{ background: selectedGenre.color }}
+              />
+            )}
+            {selectedGenre.name}
+          </>
+        ) : (
+          <>
+            <span className="chip-dot" style={{ background: DEFAULT_PIN_COLOR }} />
+            ジャンルなし
+          </>
         )}
-      </div>
+        <span className="chip-caret">▾</span>
+      </button>
+      {genrePickerOpen && (
+        <GenrePicker
+          title="ジャンルを選択"
+          genres={genres}
+          value={genreId}
+          onChange={(v: GenrePickerValue) => {
+            setGenreId(v === 'all' ? null : v)
+            setGenrePickerOpen(false)
+          }}
+          onGenresChanged={onGenresChanged}
+          onClose={() => setGenrePickerOpen(false)}
+        />
+      )}
 
       <div className="status-toggle">
         {(Object.keys(STATUS_LABELS) as ShopStatus[]).map((s) => (

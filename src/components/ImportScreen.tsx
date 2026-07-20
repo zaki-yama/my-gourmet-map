@@ -2,16 +2,20 @@ import { useMap, useMapsLibrary } from '@vis.gl/react-google-maps'
 import { useState } from 'react'
 import { supabase } from '../lib/supabase'
 import {
+  DEFAULT_PIN_COLOR,
   STATUS_LABELS,
   type Genre,
   type LatLng,
   type ShopStatus,
 } from '../types'
+import { GenrePicker, type GenrePickerValue } from './GenrePicker'
 
 type Props = {
   genres: Genre[]
   /** 登録済み判定用。shopsのgoogle_place_id一覧 */
   existingPlaceIds: Set<string>
+  /** ジャンルの追加・編集・削除後、一覧の再取得を依頼する */
+  onGenresChanged: () => void
   onClose: () => void
   /** 1件以上登録できたときに呼ぶ(shopsの再取得) */
   onImported: () => void
@@ -107,6 +111,7 @@ function extractEntries(text: string): { title: string; note: string | null }[] 
 export function ImportScreen({
   genres,
   existingPlaceIds,
+  onGenresChanged,
   onClose,
   onImported,
 }: Props) {
@@ -115,8 +120,11 @@ export function ImportScreen({
   const [phase, setPhase] = useState<Phase>({ step: 'input' })
   const [rows, setRows] = useState<ImportRow[]>([])
   const [status, setStatus] = useState<ShopStatus>('want_to_go')
-  const [genreId, setGenreId] = useState('')
+  const [genreId, setGenreId] = useState<string | null>(null)
+  const [genrePickerOpen, setGenrePickerOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const selectedGenre = genres.find((g) => g.id === genreId)
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -196,7 +204,7 @@ export function ImportScreen({
         lng: row.match.position.lng,
         google_place_id: row.match.placeId,
         status,
-        genre_id: genreId || null,
+        genre_id: genreId,
         memo: row.note,
       })
       if (!error) {
@@ -285,17 +293,45 @@ export function ImportScreen({
                   </button>
                 ))}
               </div>
-              <select
-                value={genreId}
-                onChange={(e) => setGenreId(e.target.value)}
+              <button
+                type="button"
+                className="genre-select-trigger"
+                onClick={() => setGenrePickerOpen(true)}
               >
-                <option value="">ジャンルなし</option>
-                {genres.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
-                ))}
-              </select>
+                {selectedGenre ? (
+                  <>
+                    {selectedGenre.emoji ?? (
+                      <span
+                        className="chip-dot"
+                        style={{ background: selectedGenre.color }}
+                      />
+                    )}
+                    {selectedGenre.name}
+                  </>
+                ) : (
+                  <>
+                    <span
+                      className="chip-dot"
+                      style={{ background: DEFAULT_PIN_COLOR }}
+                    />
+                    ジャンルなし
+                  </>
+                )}
+                <span className="chip-caret">▾</span>
+              </button>
+              {genrePickerOpen && (
+                <GenrePicker
+                  title="ジャンルを選択"
+                  genres={genres}
+                  value={genreId}
+                  onChange={(v: GenrePickerValue) => {
+                    setGenreId(v === 'all' ? null : v)
+                    setGenrePickerOpen(false)
+                  }}
+                  onGenresChanged={onGenresChanged}
+                  onClose={() => setGenrePickerOpen(false)}
+                />
+              )}
             </div>
 
             <ul className="import-rows">

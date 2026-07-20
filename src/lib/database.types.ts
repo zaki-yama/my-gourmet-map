@@ -46,6 +46,7 @@ export type Database = {
           emoji: string | null
           id: string
           name: string
+          parent_id: string | null
           sort_order: number
           user_id: string
         }
@@ -55,6 +56,7 @@ export type Database = {
           emoji?: string | null
           id?: string
           name: string
+          parent_id?: string | null
           sort_order?: number
           user_id?: string
         }
@@ -64,10 +66,19 @@ export type Database = {
           emoji?: string | null
           id?: string
           name?: string
+          parent_id?: string | null
           sort_order?: number
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "genres_parent_id_fkey"
+            columns: ["parent_id"]
+            isOneToOne: false
+            referencedRelation: "genres"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       photos: {
         Row: {

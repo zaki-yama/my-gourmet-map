@@ -63,6 +63,7 @@ function MapScreenContent() {
   const [shops, setShops] = useState<ShopWithGenre[]>([])
   const [genres, setGenres] = useState<Genre[]>([])
   const [draft, setDraft] = useState<DraftShop | null>(null)
+  const [placePreview, setPlacePreview] = useState<DraftShop | null>(null)
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null)
   const [editingShop, setEditingShop] = useState<ShopWithGenre | null>(null)
   const [detailShopId, setDetailShopId] = useState<string | null>(null)
@@ -120,6 +121,7 @@ function MapScreenContent() {
 
   const closeAll = () => {
     setDraft(null)
+    setPlacePreview(null)
     setSelectedShopId(null)
     setEditingShop(null)
     setDetailShopId(null)
@@ -148,7 +150,7 @@ function MapScreenContent() {
     void loadData()
   }
 
-  // 地図上のPOI(お店アイコン)タップ時のみ登録フォームを開く。
+  // 地図上のPOI(お店アイコン)タップ時のみ軽量プレビューを開く。
   // 何もない場所のタップはダブルタップズーム等の誤操作になりやすいため何もしない
   const handleMapClick = (e: MapMouseEvent) => {
     closeAll()
@@ -156,12 +158,13 @@ function MapScreenContent() {
     if (!placeId || !places) return
     e.stop() // Googleマップ標準のPOI情報ウィンドウを抑止
     void (async () => {
+      // 名前・住所・位置情報のみ(Basic Data)を取得。写真や評価などの追加課金対象データは取得しない
       const place = new places.Place({ id: placeId, requestedLanguage: 'ja' })
       await place.fetchFields({
         fields: ['displayName', 'formattedAddress', 'location', 'id'],
       })
       if (!place.location) return
-      setDraft({
+      setPlacePreview({
         position: { lat: place.location.lat(), lng: place.location.lng() },
         name: place.displayName ?? '',
         address: place.formattedAddress ?? null,
@@ -266,6 +269,49 @@ function MapScreenContent() {
         ))}
 
         {draft && <AdvancedMarker position={draft.position} />}
+
+        {placePreview && (
+          <>
+            <AdvancedMarker position={placePreview.position} />
+            <InfoWindow
+              position={placePreview.position}
+              pixelOffset={[0, -36]}
+              onCloseClick={() => setPlacePreview(null)}
+            >
+              <div className="shop-info">
+                <strong>{placePreview.name}</strong>
+                {placePreview.address && (
+                  <p className="shop-address">{placePreview.address}</p>
+                )}
+                <div className="shop-info-actions">
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() => {
+                      setDraft(placePreview)
+                      setPlacePreview(null)
+                    }}
+                  >
+                    店を登録
+                  </button>
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      window.open(
+                        `https://www.google.com/maps/place/?q=place_id:${placePreview.googlePlaceId}`,
+                        '_blank',
+                        'noopener',
+                      )
+                    }
+                  >
+                    Googleマップで見る
+                  </button>
+                </div>
+              </div>
+            </InfoWindow>
+          </>
+        )}
 
         {selectedShop && !editingShop && (
           <InfoWindow
@@ -424,6 +470,7 @@ function MapScreenContent() {
                 .filter((id): id is string => id !== null),
             )
           }
+          onGenresChanged={() => void loadData()}
           onClose={() => setImportOpen(false)}
           onImported={() => void loadData()}
         />
@@ -443,6 +490,7 @@ function MapScreenContent() {
           draft={draft ?? undefined}
           editShop={editingShop ?? undefined}
           genres={genres}
+          onGenresChanged={() => void loadData()}
           onSaved={() => {
             closeAll()
             void loadData()
