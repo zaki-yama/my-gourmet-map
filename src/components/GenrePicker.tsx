@@ -170,108 +170,108 @@ export function GenrePicker({
   )
 
   return (
-    <>
-      <div className="sheet-backdrop" onClick={onClose} />
-      <div className="genre-sheet">
-        <div className="shop-detail-section-header">
-          <h3>{title}</h3>
-          <button type="button" className="text-button" onClick={onClose}>
-            閉じる
-          </button>
-        </div>
-        <ul className="genre-sheet-list">
-          {showAllOption && (
-            <li>
-              <button
-                type="button"
-                className={value === 'all' ? 'active' : ''}
-                onClick={() => onChange('all')}
-              >
-                すべてのジャンル
-                {value === 'all' && <span aria-hidden>✓</span>}
-              </button>
-            </li>
-          )}
+    <div className="genre-sheet">
+      <div className="shop-detail-section-header">
+        <h3>{title}</h3>
+        <button type="button" className="text-button" onClick={onClose}>
+          閉じる
+        </button>
+      </div>
+      <ul className="genre-sheet-list">
+        {showAllOption && (
           <li>
             <button
               type="button"
-              className={value === null ? 'active' : ''}
-              onClick={() => onChange(null)}
+              className={value === 'all' ? 'active' : ''}
+              onClick={() => onChange('all')}
             >
-              <span className="chip-dot" style={{ background: DEFAULT_PIN_COLOR }} />
-              ジャンルなし
-              {value === null && <span aria-hidden>✓</span>}
+              すべてのジャンル
+              {value === 'all' && <span aria-hidden>✓</span>}
             </button>
           </li>
-          {topLevel.map((g) => {
-            const children = childrenOf(g.id)
-            if (editing?.id === g.id) {
-              return (
-                <li key={g.id} className="genre-edit-row">
-                  <GenreEditForm
-                    editing={editing}
-                    setEditing={setEditing}
-                    genres={genres}
-                    hasChildren={children.length > 0}
-                    saving={saving}
-                    onSave={() => void handleSave()}
-                    onCancel={cancelEdit}
-                  />
-                </li>
-              )
-            }
-            if (children.length === 0) return renderRow(g)
-            return (
-              <li key={g.id} className="genre-group">
-                <div className="genre-row">{rowContent(g, true)}</div>
-                <ul className="genre-sheet-list genre-sheet-sublist">
-                  {children.map((c) =>
-                    editing?.id === c.id ? (
-                      <li key={c.id} className="genre-edit-row">
-                        <GenreEditForm
-                          editing={editing}
-                          setEditing={setEditing}
-                          genres={genres}
-                          hasChildren={false}
-                          saving={saving}
-                          onSave={() => void handleSave()}
-                          onCancel={cancelEdit}
-                        />
-                      </li>
-                    ) : (
-                      renderRow(c)
-                    ),
-                  )}
-                </ul>
-              </li>
-            )
-          })}
-          {editing?.id === null && (
-            <li className="genre-edit-row">
-              <GenreEditForm
-                editing={editing}
-                setEditing={setEditing}
-                genres={genres}
-                hasChildren={false}
-                saving={saving}
-                onSave={() => void handleSave()}
-                onCancel={cancelEdit}
-              />
-            </li>
-          )}
-        </ul>
-        {error && <p className="form-error">{error}</p>}
-        {!editing && (
+        )}
+        <li>
           <button
             type="button"
-            className="text-button genre-add-button"
-            onClick={() => startCreate(null)}
+            className={value === null ? 'active' : ''}
+            onClick={() => onChange(null)}
           >
-            + 新しいジャンル
+            <span
+              className="chip-dot"
+              style={{ background: DEFAULT_PIN_COLOR }}
+            />
+            ジャンルなし
+            {value === null && <span aria-hidden>✓</span>}
           </button>
+        </li>
+        {topLevel.map((g) => {
+          const children = childrenOf(g.id)
+          if (editing?.id === g.id) {
+            return (
+              <li key={g.id} className="genre-edit-row">
+                <GenreEditForm
+                  editing={editing}
+                  setEditing={setEditing}
+                  genres={genres}
+                  hasChildren={children.length > 0}
+                  saving={saving}
+                  onSave={() => void handleSave()}
+                  onCancel={cancelEdit}
+                />
+              </li>
+            )
+          }
+          if (children.length === 0) return renderRow(g)
+          return (
+            <li key={g.id} className="genre-group">
+              <div className="genre-row">{rowContent(g, true)}</div>
+              <ul className="genre-sheet-list genre-sheet-sublist">
+                {children.map((c) =>
+                  editing?.id === c.id ? (
+                    <li key={c.id} className="genre-edit-row">
+                      <GenreEditForm
+                        editing={editing}
+                        setEditing={setEditing}
+                        genres={genres}
+                        hasChildren={false}
+                        saving={saving}
+                        onSave={() => void handleSave()}
+                        onCancel={cancelEdit}
+                      />
+                    </li>
+                  ) : (
+                    renderRow(c)
+                  ),
+                )}
+              </ul>
+            </li>
+          )
+        })}
+        {editing?.id === null && (
+          <li className="genre-edit-row">
+            <GenreEditForm
+              editing={editing}
+              setEditing={setEditing}
+              genres={genres}
+              hasChildren={false}
+              saving={saving}
+              onSave={() => void handleSave()}
+              onCancel={cancelEdit}
+            />
+          </li>
         )}
-      </div>
-    </>
+      </ul>
+      {error && <p className="form-error">{error}</p>}
+      {!editing && (
+        <button
+          type="button"
+          className="text-button genre-add-button"
+          onClick={() => startCreate(null)}
+        >
+          + 新しいジャンル
+        </button>
+      )}
+    </div>
   )
 }
 

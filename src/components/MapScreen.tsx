@@ -299,7 +299,8 @@ function MapScreenContent() {
                     className="text-button"
                     onClick={() =>
                       window.open(
-                        `https://www.google.com/maps/place/?q=place_id:${placePreview.googlePlaceId}`,
+                        // Googleマップ公式のSearch Action URL形式。query_place_idで該当の場所を直接指定する
+                        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(placePreview.name ?? '')}&query_place_id=${placePreview.googlePlaceId}`,
                         '_blank',
                         'noopener',
                       )

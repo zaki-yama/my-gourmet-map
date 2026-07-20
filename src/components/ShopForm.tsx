@@ -91,46 +91,95 @@ export function ShopForm({
   }
 
   return (
-    <form className="shop-form" onSubmit={handleSubmit}>
-      <div className="shop-form-header">
-        <strong>{editShop ? '店を編集' : '店を登録'}</strong>
-        <button type="button" className="text-button" onClick={onCancel}>
-          キャンセル
-        </button>
-      </div>
+    <>
+      <form className="shop-form" onSubmit={handleSubmit}>
+        <div className="shop-form-header">
+          <strong>{editShop ? '店を編集' : '店を登録'}</strong>
+          <button type="button" className="text-button" onClick={onCancel}>
+            キャンセル
+          </button>
+        </div>
 
-      <input
-        type="text"
-        placeholder="店名(必須)"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-        required
-        autoFocus={!editShop}
-      />
+        <input
+          type="text"
+          placeholder="店名(必須)"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          required
+          autoFocus={!editShop}
+        />
 
-      <button
-        type="button"
-        className="genre-select-trigger"
-        onClick={() => setGenrePickerOpen(true)}
-      >
-        {selectedGenre ? (
-          <>
-            {selectedGenre.emoji ?? (
+        <button
+          type="button"
+          className="genre-select-trigger"
+          onClick={() => setGenrePickerOpen(true)}
+        >
+          {selectedGenre ? (
+            <>
+              {selectedGenre.emoji ?? (
+                <span
+                  className="chip-dot"
+                  style={{ background: selectedGenre.color }}
+                />
+              )}
+              {selectedGenre.name}
+            </>
+          ) : (
+            <>
               <span
                 className="chip-dot"
-                style={{ background: selectedGenre.color }}
+                style={{ background: DEFAULT_PIN_COLOR }}
               />
-            )}
-            {selectedGenre.name}
-          </>
-        ) : (
-          <>
-            <span className="chip-dot" style={{ background: DEFAULT_PIN_COLOR }} />
-            ジャンルなし
-          </>
-        )}
-        <span className="chip-caret">▾</span>
-      </button>
+              ジャンルなし
+            </>
+          )}
+          <span className="chip-caret">▾</span>
+        </button>
+
+        <div className="status-toggle">
+          {(Object.keys(STATUS_LABELS) as ShopStatus[]).map((s) => (
+            <button
+              key={s}
+              type="button"
+              className={status === s ? 'active' : ''}
+              onClick={() => setStatus(s)}
+            >
+              {s === 'want_to_go' ? '☆' : '★'} {STATUS_LABELS[s]}
+            </button>
+          ))}
+        </div>
+
+        <div className="rating-input">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={rating !== null && n <= rating ? 'filled' : ''}
+              onClick={() => setRating(rating === n ? null : n)}
+              aria-label={`星${n}`}
+            >
+              ★
+            </button>
+          ))}
+          <span className="rating-hint">
+            {rating ? `${rating} / 5` : '未評価'}
+          </span>
+        </div>
+
+        <textarea
+          placeholder="メモ"
+          value={memo}
+          onChange={(e) => setMemo(e.target.value)}
+          rows={2}
+        />
+
+        {error && <p className="form-error">{error}</p>}
+
+        <button type="submit" className="primary-button" disabled={saving}>
+          {saving ? '保存中…' : '保存'}
+        </button>
+      </form>
+
       {genrePickerOpen && (
         <GenrePicker
           title="ジャンルを選択"
@@ -144,47 +193,6 @@ export function ShopForm({
           onClose={() => setGenrePickerOpen(false)}
         />
       )}
-
-      <div className="status-toggle">
-        {(Object.keys(STATUS_LABELS) as ShopStatus[]).map((s) => (
-          <button
-            key={s}
-            type="button"
-            className={status === s ? 'active' : ''}
-            onClick={() => setStatus(s)}
-          >
-            {s === 'want_to_go' ? '☆' : '★'} {STATUS_LABELS[s]}
-          </button>
-        ))}
-      </div>
-
-      <div className="rating-input">
-        {[1, 2, 3, 4, 5].map((n) => (
-          <button
-            key={n}
-            type="button"
-            className={rating !== null && n <= rating ? 'filled' : ''}
-            onClick={() => setRating(rating === n ? null : n)}
-            aria-label={`星${n}`}
-          >
-            ★
-          </button>
-        ))}
-        <span className="rating-hint">{rating ? `${rating} / 5` : '未評価'}</span>
-      </div>
-
-      <textarea
-        placeholder="メモ"
-        value={memo}
-        onChange={(e) => setMemo(e.target.value)}
-        rows={2}
-      />
-
-      {error && <p className="form-error">{error}</p>}
-
-      <button type="submit" className="primary-button" disabled={saving}>
-        {saving ? '保存中…' : '保存'}
-      </button>
-    </form>
+    </>
   )
 }

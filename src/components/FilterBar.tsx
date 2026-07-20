@@ -103,55 +103,52 @@ export function FilterBar({
       )}
 
       {openSheet === 'rating' && (
-        <>
-          <div className="sheet-backdrop" onClick={() => setOpenSheet(null)} />
-          <div className="genre-sheet">
-            <div className="shop-detail-section-header">
-              <h3>評価で絞り込み</h3>
+        <div className="genre-sheet">
+          <div className="shop-detail-section-header">
+            <h3>評価で絞り込み</h3>
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => setOpenSheet(null)}
+            >
+              閉じる
+            </button>
+          </div>
+          <ul className="genre-sheet-list">
+            <li>
               <button
                 type="button"
-                className="text-button"
-                onClick={() => setOpenSheet(null)}
+                className={ratingFilter === 'all' ? 'active' : ''}
+                onClick={() => {
+                  onChangeRating('all')
+                  setOpenSheet(null)
+                }}
               >
-                閉じる
+                すべての評価
+                {ratingFilter === 'all' && <span aria-hidden>✓</span>}
               </button>
-            </div>
-            <ul className="genre-sheet-list">
-              <li>
+            </li>
+            {RATING_OPTIONS.map((r) => (
+              <li key={r}>
                 <button
                   type="button"
-                  className={ratingFilter === 'all' ? 'active' : ''}
+                  className={ratingFilter === r ? 'active' : ''}
                   onClick={() => {
-                    onChangeRating('all')
+                    onChangeRating(r)
                     setOpenSheet(null)
                   }}
                 >
-                  すべての評価
-                  {ratingFilter === 'all' && <span aria-hidden>✓</span>}
+                  <span className="rating-stars">
+                    {'★'.repeat(r)}
+                    {'☆'.repeat(5 - r)}
+                  </span>
+                  {r < 5 && '以上'}
+                  {ratingFilter === r && <span aria-hidden>✓</span>}
                 </button>
               </li>
-              {RATING_OPTIONS.map((r) => (
-                <li key={r}>
-                  <button
-                    type="button"
-                    className={ratingFilter === r ? 'active' : ''}
-                    onClick={() => {
-                      onChangeRating(r)
-                      setOpenSheet(null)
-                    }}
-                  >
-                    <span className="rating-stars">
-                      {'★'.repeat(r)}
-                      {'☆'.repeat(5 - r)}
-                    </span>
-                    {r < 5 && '以上'}
-                    {ratingFilter === r && <span aria-hidden>✓</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </>
+            ))}
+          </ul>
+        </div>
       )}
     </>
   )
