@@ -145,3 +145,41 @@ Googleマップ本家のように「ラーメン」で検索して周辺の店�
   `viewport-fit=cover`。固定配置UI(検索バー、FAB、ボトムシート)すべてに必要
 - 日付入力の `max`(未来日禁止)に使うローカル日付文字列は
   `toLocaleDateString('sv-SE')` が手軽(スウェーデン語ロケールがISO 8601形式)
+
+## 2026-07-20: POIタップの導線とPlaces APIの課金判断
+
+### POIタップ→いきなり登録ダイアログではなく軽量プレビューへ
+
+「Googleのピンをタップしたら、いきなり登録フォームを出すのではなく、まず
+店の情報を確認したい」という要望。登録フォームへの導線を一段挟み、
+名前・住所のみ(`displayName`/`formattedAddress`/`location`。既存の
+`fetchFields()` と同じ最小フィールド)を表示するプレビューカードにし、
+そこから「店を登録」または「Googleマップで見る」を選べるようにした。
+
+写真・評価・営業時間などのリッチな情報(Atmosphere Data)をアプリ内に
+埋め込む案も検討したが、追加のPlaces API呼び出しが必要になり課金SKUが
+上がる。個人利用の呼び出し頻度なら無料枠内に収まる可能性は高いものの、
+確証が持てなかったため見送り、外部リンクで済ませる方を選んだ。
+詳しい料金体系は `docs/google-maps-api-pricing.md` にまとめてある。
+
+「Googleマップで見る」の遷移先は、`place_id` を検索クエリにそのまま
+埋め込む形(`/maps/place/?q=place_id:...`)では「一致する検索結果が
+見つかりません」と表示されて機能しなかった。正しくは公式の
+Search Action URL形式で、`query`(表示用の店名など)と`query_place_id`
+を両方渡す必要がある:
+
+```
+https://www.google.com/maps/search/?api=1&query=<店名>&query_place_id=<place_id>
+```
+
+- https://developers.google.com/maps/documentation/urls/get-started#search-action
+
+### Places APIの課金SKUは、ドキュメントの記述だけでは断定しづらい
+
+料金ページ・Text Search/Place Detailsのフィールドマスク説明ページを
+横断的に調べたところ、同じフィールド構成(`displayName`/`formattedAddress`
+/`location`)がどのSKUティア(Essentials/Pro)に属するかについて、ページ間
+で記述の食い違いが見られた。ドキュメントの文面だけで請求額を断定するのは
+危険で、実際の課金確認は
+[Google Cloud ConsoleのAPI使用状況(SKU別実測)](https://console.cloud.google.com/google/maps-apis/metrics)
+を見るのが確実、という教訓。
