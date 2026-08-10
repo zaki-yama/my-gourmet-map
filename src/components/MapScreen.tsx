@@ -417,6 +417,22 @@ function MapScreenContent() {
                 >
                   削除
                 </button>
+                {selectedShop.google_place_id && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    onClick={() =>
+                      window.open(
+                        // Googleマップ公式のSearch Action URL形式。query_place_idで該当の場所を直接指定する
+                        `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(selectedShop.name)}&query_place_id=${selectedShop.google_place_id}`,
+                        '_blank',
+                        'noopener',
+                      )
+                    }
+                  >
+                    Googleマップで見る
+                  </button>
+                )}
               </div>
             </div>
           </InfoWindow>
