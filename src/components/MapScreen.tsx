@@ -59,6 +59,7 @@ export function MapScreen() {
       apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY}
       language="ja"
       region="JP"
+      version="beta" // Place.isOpen() はbetaチャンネルでのみ利用可能
     >
       <MapScreenContent />
     </APIProvider>
