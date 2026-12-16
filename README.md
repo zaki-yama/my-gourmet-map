@@ -64,9 +64,24 @@ pnpm exec supabase gen types typescript --linked > src/lib/database.types.ts
 | `pnpm build` | 型チェック(`tsc -b`)+ 本番ビルド |
 | `pnpm lint` | oxlint |
 | `pnpm preview` | ビルド結果のプレビュー |
-| `pnpm deploy` | ビルドして Cloudflare Workers にデプロイ(wrangler) |
+| `pnpm deploy` | ビルドして Cloudflare Workers に手動デプロイ(wrangler) |
 
 PR と `main` への push では GitHub Actions(`.github/workflows/ci.yml`)が型チェック・lint・ビルドを実行する。
+
+## デプロイ
+
+- **本番**: `main` への push(PR のマージ)で `.github/workflows/deploy.yml` が `wrangler deploy` する。Actions の画面から手動実行(workflow_dispatch)も可能
+- **プレビュー**: PR ごとに `.github/workflows/preview.yml` が `wrangler versions upload --preview-alias pr-<番号>` し、`https://pr-<番号>-my-gourmet-map.<subdomain>.workers.dev` を PR にコメントする。本番には影響しない(ただし接続先の Supabase は本番と同じ)
+
+どちらも GitHub の Settings > Secrets and variables > Actions に以下が必要。
+
+| 種類 | 名前 | 値 |
+| --- | --- | --- |
+| Secret | `CLOUDFLARE_API_TOKEN` | 「Edit Cloudflare Workers」テンプレートで作成した API トークン |
+| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare のアカウント ID |
+| Variable | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` / `VITE_GOOGLE_MAPS_API_KEY` | `.env` と同じ値 |
+
+プレビューでログインと地図を使うには、Supabase の Redirect URLs に `https://*-my-gourmet-map.<subdomain>.workers.dev/**`、Google Maps API キーのリファラー制限に `https://*.<subdomain>.workers.dev/*` を追加しておく。
 
 ## ディレクトリ構成
 
