@@ -25,6 +25,7 @@ import {
   type RatingFilter,
   type StatusFilter,
 } from './FilterBar'
+import { FocusOnPosition } from './FocusOnPosition'
 import { ImportScreen } from './ImportScreen'
 import { SearchBox } from './SearchBox'
 import { ShopDetail } from './ShopDetail'
@@ -243,6 +244,14 @@ function MapScreenContent() {
         onClick={handleMapClick}
       >
         <PanTo target={panTarget} />
+        {/* 登録・編集フォームで対象の店が隠れないよう地図を寄せる */}
+        <FocusOnPosition
+          target={
+            draft?.position ??
+            (editingShop ? { lat: editingShop.lat, lng: editingShop.lng } : null)
+          }
+          panelSelector=".shop-form"
+        />
 
         {userPos && (
           <AdvancedMarker position={userPos} zIndex={5}>
