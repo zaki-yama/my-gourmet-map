@@ -46,18 +46,32 @@ body {
   background: #f8f9fa;
 }
 
+/* スマホ: 地図上の店の位置を確認できるよう下部シートで表示(PCは末尾のメディアクエリで左パネル) */
 .shop-form {
   position: fixed;
-  inset: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 480px;
+  max-height: 58vh;
+  max-height: 58dvh;
+  margin: 0 auto;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: calc(16px + env(safe-area-inset-top)) 16px
-    calc(16px + env(safe-area-inset-bottom));
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   background: #fff;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 0 -2px 16px rgba(0, 0, 0, 0.2);
   box-sizing: border-box;
   z-index: 21;
+}
+
+.shop-form-address {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: #666;
 }
 
 .shop-form-header {
@@ -1056,4 +1070,43 @@ body {
 
 .search-hits button:hover {
   background: #f1f3f4;
+}
+
+/*
+ * PC(広い画面): 全画面のモーダルをやめ、Googleマップ風の左サイドパネルにする。
+ * 地図は右側で操作できたままになり、マウス移動も短く済む
+ */
+@media (min-width: 768px) {
+  .shop-form,
+  .genre-sheet,
+  .shop-detail,
+  .search-overlay,
+  .import-screen {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 400px;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .shop-form,
+  .genre-sheet {
+    padding: 16px;
+  }
+
+  .shop-list {
+    right: auto;
+    width: 400px;
+    box-shadow: 2px 0 12px rgba(0, 0, 0, 0.2);
+  }
+
+  .shop-list li button:hover,
+  .genre-sheet-list > li > button:hover {
+    background: #f8f9fa;
+  }
 }
