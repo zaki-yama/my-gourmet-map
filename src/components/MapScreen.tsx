@@ -21,6 +21,7 @@ import {
 } from './FilterBar'
 import { ImportScreen } from './ImportScreen'
 import { AppMenu } from './map/AppMenu'
+import { FocusOnPosition } from './map/FocusOnPosition'
 import { MapControls } from './map/MapControls'
 import { PanTo } from './map/PanTo'
 import { PlacePreviewWindow } from './map/PlacePreviewWindow'
@@ -122,6 +123,14 @@ function MapScreenContent() {
         onClick={handleMapClick}
       >
         <PanTo target={panTarget} />
+        {/* 登録・編集フォームで対象の店が隠れないよう地図を寄せる */}
+        <FocusOnPosition
+          target={
+            draft?.position ??
+            (editingShop ? { lat: editingShop.lat, lng: editingShop.lng } : null)
+          }
+          panelSelector=".shop-form"
+        />
 
         {userPos && (
           <AdvancedMarker position={userPos} zIndex={5}>

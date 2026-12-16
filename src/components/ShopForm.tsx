@@ -100,13 +100,19 @@ export function ShopForm({
           </button>
         </div>
 
+        {(draft?.address ?? editShop?.address) && (
+          <p className="shop-form-address">
+            📍 {draft?.address ?? editShop?.address}
+          </p>
+        )}
+
         <input
           type="text"
           placeholder="店名(必須)"
           value={name}
           onChange={(e) => setName(e.target.value)}
           required
-          autoFocus={!editShop}
+          autoFocus={!editShop && !draft?.name}
         />
 
         <button
