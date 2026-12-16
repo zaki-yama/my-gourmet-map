@@ -2,9 +2,6 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "my-gourmet-map",
   "compatibility_date": "2026-07-06",
-  // PR ごとのプレビュー(.github/workflows/preview.yml)で
-  // https://pr-<番号>-my-gourmet-map.<subdomain>.workers.dev を発行するために有効化
-  "preview_urls": true,
   // SPA なので、存在しないパスへのアクセスは index.html にフォールバックさせる
   "assets": {
     "not_found_handling": "single-page-application"

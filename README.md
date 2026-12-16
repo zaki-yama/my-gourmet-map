@@ -70,18 +70,18 @@ PR と `main` への push では GitHub Actions(`.github/workflows/ci.yml`)が�
 
 ## デプロイ
 
-- **本番**: `main` への push(PR のマージ)で `.github/workflows/deploy.yml` が `wrangler deploy` する。Actions の画面から手動実行(workflow_dispatch)も可能
-- **プレビュー**: PR ごとに `.github/workflows/preview.yml` が `wrangler versions upload --preview-alias pr-<番号>` し、`https://pr-<番号>-my-gourmet-map.<subdomain>.workers.dev` を PR にコメントする。本番には影響しない(ただし接続先の Supabase は本番と同じ)
+Cloudflare の Git 連携(Workers Builds)でデプロイする。
 
-どちらも GitHub の Settings > Secrets and variables > Actions に以下が必要。
+- **本番**: `main` への push(PR のマージ)で自動ビルド・デプロイ
+- **プレビュー**: `main` 以外のブランチへの push で Worker Preview を作成し、PR にプレビュー URL がコメントされる。接続先の Supabase は本番と同じなので、プレビューで登録したデータも本番に残る
 
-| 種類 | 名前 | 値 |
-| --- | --- | --- |
-| Secret | `CLOUDFLARE_API_TOKEN` | 「Edit Cloudflare Workers」テンプレートで作成した API トークン |
-| Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare のアカウント ID |
-| Variable | `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` / `VITE_GOOGLE_MAPS_API_KEY` | `.env` と同じ値 |
+ビルド設定はダッシュボードの Workers & Pages > my-gourmet-map > Settings > Build で行う。
 
-プレビューでログインと地図を使うには、Supabase の Redirect URLs に `https://*-my-gourmet-map.<subdomain>.workers.dev/**`、Google Maps API キーのリファラー制限に `https://*.<subdomain>.workers.dev/*` を追加しておく。
+- ビルドコマンド: `pnpm build`
+- `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` / `VITE_GOOGLE_MAPS_API_KEY` はビルド時に埋め込まれるため、Build の Variables and secrets に `.env` と同じ値を登録する
+- Branch control の「Enable Preview Builds」を有効にする
+
+プレビューでログインと地図を使うには、プレビューのドメインを Supabase の Redirect URLs と Google Maps API キーのリファラー制限に追加しておく。
 
 ## ディレクトリ構成
 
