@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import { prepareImageForUpload } from '../lib/compressImage'
 import {
   STATUS_LABELS,
   type Photo,
@@ -115,12 +116,12 @@ export function ShopDetail({ shop, onClose, onChanged }: Props) {
       } = await supabase.auth.getUser()
       if (!user) throw new Error('ログインしていません')
 
-      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+      const { blob, ext, contentType } = await prepareImageForUpload(file)
       const path = `${user.id}/${shop.id}/${crypto.randomUUID()}.${ext}`
 
       const { error: uploadError } = await supabase.storage
         .from('photos')
-        .upload(path, file)
+        .upload(path, blob, { contentType })
       if (uploadError) throw uploadError
 
       const { error: insertError } = await supabase
