@@ -1,6 +1,6 @@
 import { useMap } from '@vis.gl/react-google-maps'
 import { useEffect } from 'react'
-import type { LatLng } from '../types'
+import type { LatLng } from '../../types'
 
 type Props = {
   target: LatLng | null

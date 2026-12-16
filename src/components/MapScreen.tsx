@@ -19,9 +19,9 @@ import {
   type RatingFilter,
   type StatusFilter,
 } from './FilterBar'
-import { FocusOnPosition } from './FocusOnPosition'
 import { ImportScreen } from './ImportScreen'
 import { AppMenu } from './map/AppMenu'
+import { FocusOnPosition } from './map/FocusOnPosition'
 import { MapControls } from './map/MapControls'
 import { PanTo } from './map/PanTo'
 import { PlacePreviewWindow } from './map/PlacePreviewWindow'
