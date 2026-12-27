@@ -24,7 +24,7 @@ Google マップ風の UI で、スマホから店を登録・絞り込み・振
 
 ## セットアップ
 
-前提: Node.js 22 以上、pnpm 10。
+前提: Node.js 24、pnpm 10。
 
 ```sh
 pnpm install
