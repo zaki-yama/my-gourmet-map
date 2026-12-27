@@ -64,9 +64,24 @@ pnpm exec supabase gen types typescript --linked > src/lib/database.types.ts
 | `pnpm build` | 型チェック(`tsc -b`)+ 本番ビルド |
 | `pnpm lint` | oxlint |
 | `pnpm preview` | ビルド結果のプレビュー |
-| `pnpm deploy` | ビルドして Cloudflare Workers にデプロイ(wrangler) |
+| `pnpm deploy` | ビルドして Cloudflare Workers に手動デプロイ(wrangler) |
 
 PR と `main` への push では GitHub Actions(`.github/workflows/ci.yml`)が型チェック・lint・ビルドを実行する。
+
+## デプロイ
+
+Cloudflare の Git 連携(Workers Builds)でデプロイする。
+
+- **本番**: `main` への push(PR のマージ)で自動ビルド・デプロイ
+- **プレビュー**: `main` 以外のブランチへの push で Worker Preview を作成し、PR にプレビュー URL がコメントされる。接続先の Supabase は本番と同じなので、プレビューで登録したデータも本番に残る
+
+ビルド設定はダッシュボードの Workers & Pages > my-gourmet-map > Settings > Build で行う。
+
+- ビルドコマンド: `pnpm build`
+- `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` / `VITE_GOOGLE_MAPS_API_KEY` はビルド時に埋め込まれるため、Build の Variables and secrets に `.env` と同じ値を登録する
+- Branch control の「Enable Preview Builds」を有効にする
+
+プレビューでログインと地図を使うには、プレビューのドメインを Supabase の Redirect URLs と Google Maps API キーのリファラー制限に追加しておく。
 
 ## ディレクトリ構成
 
